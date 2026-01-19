@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Bulk Sender - Login</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="auth-box">
+        <h2 style="text-align: center;">Welcome Back</h2>
+        <p style="text-align: center; color: #6b7280;">Log in to your SaaS Account</p>
+        
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="username" required placeholder="demo">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" required placeholder="demo">
+            </div>
+            <button type="submit" class="btn">Sign In</button>
+            <div id="error" style="color: red; margin-top: 1rem; font-size: 0.875rem;"></div>
+        </form>
+
+        <p style="margin-top: 1.5rem; text-align: center; font-size: 0.875rem;">
+            No account? <a href="#" onclick="toggleMode()">Register</a>
+        </p>
+    </div>
+
+    <script>
+        const form = document.getElementById('loginForm');
+        let isRegister = false;
+
+        function toggleMode() {
+            isRegister = !isRegister;
+            document.querySelector('h2').innerText = isRegister ? 'Create Account' : 'Welcome Back';
+            document.querySelector('.btn').innerText = isRegister ? 'Register' : 'Sign In';
+            // Add email field if registering
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const endpoint = isRegister ? '/api/auth/register' : '/api/auth/login';
+
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({username, password, email: username + '@example.com'})
+                });
+                
+                const data = await res.json();
+                
+                if (res.ok) {
+                    if (isRegister) {
+                        alert("Registered! Please login.");
+                        toggleMode();
+                    } else {
+                        localStorage.setItem('token', data.token);
+                        localStorage.setItem('user', JSON.stringify(data.user));
+                        window.location.href = '/dashboard';
+                    }
+                } else {
+                    document.getElementById('error').innerText = data.error;
+                }
+            } catch (err) {
+                document.getElementById('error').innerText = "Connection Failed";
+            }
+        });
+    </script>
+</body>
+</html>
